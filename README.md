@@ -62,23 +62,30 @@ open Radioactive.xcodeproj
 Then run on any iOS 26 simulator or device. Enable **Geiger audio** on the Detector screen
 and aim — the crackle (and, on device, the haptics) get hotter as the reviews get worse.
 
-## Live data — TripAdvisor (optional)
+## Live data
 
-Out of the box the app runs on a bundled **demo roster** of seven (gloriously fictional)
-establishments. Add a **TripAdvisor Content API** key and it instead scans for the worst
-**real** places near you — pulling live ratings + reviews and plotting them on the map.
+The app picks the best source it can, and falls through to the next one if it fails:
 
-1. Get a free key at [tripadvisor.com/developers](https://www.tripadvisor.com/developers) and
-   allow-list your Referer/IP in their portal (then set `TripAdvisorConfig.referer` to match).
-2. Provide the key one of three ways:
-   - paste it into `hardcodedKey` in `Services/TripAdvisorService.swift` (quick local testing), or
-   - add a `TRIPADVISOR_API_KEY` string to the app's Info.plist, or
-   - set `TRIPADVISOR_API_KEY` as an environment variable on the Run scheme.
-3. Run and allow location. The Map header shows **LIVE · TRIPADVISOR** when it's pulling real
-   data, **DEMO ROSTER** otherwise.
+1. **Google Places (New)**: real ratings. Needs an API key, and **LIVE DATA** switched on in
+   the About sheet (it's off by default, as it uses your Google quota).
+2. **Apple Maps (MapKit)**: real places, no key needed. Readings are simulated and always
+   labelled **SIM READING**.
+3. **Demo roster**: seven (gloriously fictional) establishments, when offline or nothing is nearby.
 
-`LocationService` (CoreLocation) supplies your position — denied or unavailable, it falls back
-to a default centre, so the app is always fully functional. Without a key, nothing changes.
+To add a Google key:
+
+1. In [Google Cloud](https://console.cloud.google.com), enable **Places API (New)** and create a
+   key. Restrict it to that API and to the app's bundle id.
+2. Copy `Radioactive/Radioactive/Secrets.plist.example` to `Secrets.plist` in the same folder and
+   paste the key in. `Secrets.plist` is gitignored. A `GOOGLE_PLACES_API_KEY` Info.plist entry or
+   scheme environment variable works too.
+
+`scripts/google-billing-finish.sh` sets the quota caps and budget alert that keep the bill bounded.
+
+`LocationService` (CoreLocation) supplies your position. If it's denied or unavailable, it falls
+back to a default centre, so the app always works.
+
+`TripAdvisorService` is left over from an earlier version and nothing calls it.
 
 ## Architecture
 
@@ -86,12 +93,12 @@ to a default centre, so the app is always fully functional. Without a key, nothi
 Radioactive/Radioactive/
 ├── Theme/         Palette, danger-gradient, VT323 registration, Liquid Glass helpers
 ├── Model/         Place data + DetectorEngine (the physics, CADisplayLink clock) + geo projection
-├── Instruments/   Canvas: GaugeView, ScopeView, RadarView
+├── Instruments/   DetectorFaceView, CoreGaugeView, ScopeView, RadarView
 ├── Components/    RedStars, StatusPill, CRTOverlay
 ├── Screens/       RootView (glass TabView) + Detector / Map / Nearby / Detail
 ├── Map/           LiveMapView (MapKit)
 ├── Location/      LocationService (CoreLocation)
-├── Services/      TripAdvisorService (Content API) + PlacesProvider
+├── Services/      PlacesProvider (picks the source), GooglePlacesService, MapDiscovery
 └── Audio/         GeigerAudio (AVAudioEngine), Haptics (CoreHaptics)
 ```
 
@@ -100,7 +107,7 @@ it's in the target.
 
 ---
 
-*Demo establishments are fictional; with TripAdvisor enabled the verdicts are entirely real.
+*Demo establishments are fictional; with live Google ratings on, the verdicts are entirely real.
 Any resemblance to your local chippy is, regrettably, plausible.*
 
 VT323 © The VT323 Project Authors, [SIL Open Font License](https://openfontlicense.org).

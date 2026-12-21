@@ -1,7 +1,6 @@
 # Getting RADIOACTIVE onto TestFlight
 
-The app is **TestFlight-ready in code**: it builds (Debug + Release), passes its unit
-tests, ships a privacy manifest, clears export compliance automatically, and carries the
+The app is **TestFlight-ready in code**: it builds (Debug + Release), ships a privacy manifest, clears export compliance automatically, and carries the
 novelty/disclaimer framing App Review needs. The steps below are the ones **only you can
 do** (they need your Apple account) plus the on-device check that the Simulator can't.
 
@@ -42,13 +41,11 @@ with your real email in two places:
 On your phone in Bristol, on the Detector tab you should see **◎ POINT TO SCAN**; rotating
 the phone should swing the needle and snap the aimed place. If it feels off, tell me and
 I'll tune. Known follow-ups I'd do **before a public release** (fine for internal TestFlight):
-- a visible **heading cone/reticle** on the radar + a **CALIBRATE** chip when the
-  magnetometer is uncertain,
+- a visible **heading cone/reticle** on the radar,
 - decouple the **lock haptic** from the audio toggle + a distinct "acquired" cue,
-- **radar pin de-clutter** (labels overlap on dense streets),
-- pause GPS/compass on background (`scenePhase`) for battery.
+- **radar pin de-clutter** (labels overlap on dense streets).
 
-## Not yet wired (your call)
-**Real red-star ratings** need a **Google Places (New)** key — until then every reading is a
-clearly-flagged **SIMULATED** stand-in (the app never presents a fake rating as real). See
-the Obsidian note `RadioActive — MapKit Reviews Investigation` for the plan.
+## Real ratings
+Wired up through **Google Places (New)**, once a key is in `Secrets.plist` and **LIVE DATA** is on
+in the About sheet. Without them every reading is a clearly flagged **SIMULATED** stand-in (the app
+never presents a fake rating as real).
